@@ -109,6 +109,7 @@
               }
               touch "$out"
             '';
+            native-ui-settings = import ./checks/native-ui-settings.nix { inherit inputs pkgs; };
             darwin = import ./checks/darwin.nix { inherit inputs pkgs; };
             defaults = import ./checks/defaults.nix { inherit inputs pkgs; };
             services = import ./checks/services.nix { inherit inputs pkgs; };
