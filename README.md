@@ -65,6 +65,25 @@ they must contain no secrets. The complete Home Manager consumer flake is in
   nix-darwin system level, outside `home-manager.users`: it declares the
   official `sheprd-labs/tap/sheprd` Homebrew cask, which also puts the `sheprd`
   command on `PATH`. Enabling the Home Manager option on macOS fails explicitly.
+- `programs.herdr.nativeUI.settings` defaults to `{}`, which leaves Sheprd's
+  settings unmanaged. It is a Home Manager option on every platform. Activation
+  merges it into `config-gpui.local.toml` as a writable file. Changes made in
+  Sheprd's Settings stay, and declared values win on the next activation.
+  `theme`, `layout`, and each font section's `family` and `size` are typed.
+  Any other Sheprd key is accepted as is:
+
+  ```nix
+  programs.herdr.nativeUI.settings = {
+    theme = "light:Catppuccin Latte,dark:Catppuccin Mocha";
+    layout = "compact-rounded";
+    terminal = {
+      family = "JetBrainsMono Nerd Font";
+      size = 14;
+    };
+    sidebar.size = 12;
+  };
+  ```
+
 - `programs.herdr.collie.enable` defaults to `false`. It adds the
   [Collie](https://github.com/AltanS/collie) bridge and a user service for
   Collie's upstream phone/PWA client. Shared nonsecret settings are written to
