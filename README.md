@@ -81,74 +81,38 @@ The complete Home Manager consumer flake is in
 
 ## Options
 
-The `enable`, `package`, `mutableSettings`, and `settings` options are defined
-by the pinned [Home Manager Herdr module](https://github.com/nix-community/home-manager/blob/095fef2f265c3c0da4fe315efba8f8a04495ab34/modules/programs/herdr.nix).
-Its `package` default is `pkgs.herdr`; this flake sets its own Herdr package as
-the effective default. Other Home Manager defaults are defined by this flake.
+`enable`, `package`, `mutableSettings` and `settings` come from the pinned
+[Home Manager Herdr module](https://github.com/nix-community/home-manager/blob/095fef2f265c3c0da4fe315efba8f8a04495ab34/modules/programs/herdr.nix).
+"Own" means the package this flake exports.
 
 ### Home Manager (`programs.herdr`)
 
-Option paths in these tables are relative to `programs.herdr`. The upstream
-`package` default is `pkgs.herdr`; the effective default here is `flake Herdr`.
-`flake Herdr` is `nix-herdr.packages.${system}.herdr`, and `flake herdr-core`
-is `nix-herdr.packages.${system}.herdr-core`. `Collie output` is
-`inputs.collie-upstream.packages.${system}.collie`.
-
-#### Main options
-
-| Option            | Default       | Effect                                   |
-| ----------------- | ------------- | ---------------------------------------- |
-| `enable`          | `false`       | Installs Herdr; applies declared values. |
-| `package`         | `flake Herdr` | Selects TUI and service package.         |
-| `mutableSettings` | `false`       | Uses writable config when `true`.        |
-| `settings`        | `{}`          | Empty leaves config unmanaged.           |
-| `agentManifests`  | `{}`          | Writes named TOML in XDG config.         |
-| `machines`        | `null`        | Null: unmanaged; set writes it.          |
-
-#### Server options
-
-| Option                | Default | Effect                                  |
-| --------------------- | ------- | --------------------------------------- |
-| `server.enable`       | `false` | Runs service; sets both path variables. |
-| `server.launchPrefix` | `[]`    | Prefixes the server command.            |
-| `server.environment`  | `{}`    | Adds nonsecret service values.          |
-
-#### Core options
-
-| Option         | Default            | Effect                              |
-| -------------- | ------------------ | ----------------------------------- |
-| `core.enable`  | `false`            | Installs `herdr-core` when enabled. |
-| `core.package` | `flake herdr-core` | Selects the core package.           |
-
-#### Collie enable
-
-| Option          | Default | Effect                             |
-| --------------- | ------- | ---------------------------------- |
-| `collie.enable` | `false` | Installs, configures, runs Collie. |
-
-#### Collie package and settings
-
-| Option               | Default         | Effect                          |
-| -------------------- | --------------- | ------------------------------- |
-| `collie.package`     | `Collie output` | Selects the Collie package.     |
-| `collie.settings`    | `{}`            | Supplies shared nonsecret TOML. |
-| `collie.environment` | `{}`            | Adds nonsecret service values.  |
-
-#### Integration options
-
-| Option                       | Default | Effect                        |
-| ---------------------------- | ------- | ----------------------------- |
-| `integrations.<name>.enable` | `false` | Configures the named adapter. |
+| Option                       | Default   | Effect                            |
+| ---------------------------- | --------- | --------------------------------- |
+| `enable`                     | `false`   | Installs Herdr; applies values.   |
+| `package`                    | own Herdr | TUI and service package.          |
+| `mutableSettings`            | `false`   | `true` merges into a real file.   |
+| `settings`                   | `{}`      | Empty leaves config unmanaged.    |
+| `agentManifests`             | `{}`      | Writes one TOML file per name.    |
+| `machines`                   | `null`    | `null` leaves catalog unmanaged.  |
+| `server.enable`              | `false`   | Runs service; sets path variables |
+| `server.launchPrefix`        | `[]`      | Prefixes the server command.      |
+| `server.environment`         | `{}`      | Adds nonsecret service values.    |
+| `core.enable`                | `false`   | Installs `herdr-core`.            |
+| `core.package`               | own core  | Selects the core package.         |
+| `collie.enable`              | `false`   | Installs and runs Collie.         |
+| `collie.package`             | upstream  | Selects the Collie package.       |
+| `collie.settings`            | `{}`      | Shared nonsecret TOML.            |
+| `collie.environment`         | `{}`      | Adds nonsecret service values.    |
+| `integrations.<name>.enable` | `false`   | Configures the named adapter.     |
 
 ### NixOS (`programs.herdr`)
 
-Option paths are relative to `programs.herdr`.
-
-| Option          | Default       | Effect                         |
-| --------------- | ------------- | ------------------------------ |
-| `enable`        | `false`       | Installs Herdr.                |
-| `package`       | `flake Herdr` | Selects the installed package. |
-| `server.enable` | `false`       | Runs the systemd user service. |
+| Option          | Default   | Effect                         |
+| --------------- | --------- | ------------------------------ |
+| `enable`        | `false`   | Installs Herdr.                |
+| `package`       | own Herdr | Selects the installed package. |
+| `server.enable` | `false`   | Runs the systemd user service. |
 
 ## Agent integrations
 
