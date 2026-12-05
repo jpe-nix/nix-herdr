@@ -1,8 +1,8 @@
 # Repository guidance
 
-- Keep Herdr's TUI package and configuration as the default experience.
-  Services, native UI, Collie, and agent integrations stay disabled unless a
-  consumer enables them.
+- Importing a module changes nothing. `programs.herdr.enable` installs Herdr and
+  applies only declared settings. Services, Collie, and agent integrations stay
+  disabled unless a consumer enables them.
 - Keep user settings, host details, and credentials consumer-owned. Values
   serialized into Nix store paths must not contain secrets.
 - Agent adapters must use each application's native configuration renderer

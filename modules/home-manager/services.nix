@@ -35,14 +35,14 @@ let
 in
 {
   config = lib.mkMerge [
-    {
+    (lib.mkIf (cfg.enable && cfg.server.enable) {
       assertions = [
         {
-          assertion = !(cfg.enable && cfg.server.enable) || cfg.package != null;
+          assertion = cfg.package != null;
           message = "The Herdr user server requires programs.herdr.package.";
         }
       ];
-    }
+    })
     (lib.mkIf (cfg.enable && cfg.server.enable && cfg.package != null) (
       lib.mkMerge [
         (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {

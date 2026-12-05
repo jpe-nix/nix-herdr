@@ -127,7 +127,7 @@ in
   });
 
   config = lib.mkMerge [
-    {
+    (lib.mkIf cfg.enable {
       assertions =
         (map (name: {
           assertion =
@@ -186,7 +186,7 @@ in
             message = "Enable programs.codex to render the Herdr Codex hook.";
           }
         ];
-    }
+    })
     (lib.mkMerge (
       map (
         name: lib.mkIf (active name && cfg.package != null) { home.file = filesFor name; }

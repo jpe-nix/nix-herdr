@@ -10,7 +10,7 @@ let
 in
 {
   options.programs.herdr = {
-    enable = lib.mkEnableOption "Herdr and its per-user server";
+    enable = lib.mkEnableOption "Herdr";
     package = lib.mkOption {
       type = lib.types.package;
       default = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.herdr;
