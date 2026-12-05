@@ -10,7 +10,7 @@
     };
 
     nix-herdr = {
-      url = "github:jpe-nix/nix-herdr";
+      url = "github:jpe-nix/nix-herdr?ref=v0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };

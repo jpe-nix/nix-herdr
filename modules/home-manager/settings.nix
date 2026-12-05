@@ -32,7 +32,7 @@ in
             source = toml.generate "herdr-agent-${name}.toml" value;
           }
         ) cfg.agentManifests;
-      sessionVariables = {
+      sessionVariables = lib.mkIf cfg.server.enable {
         HERDR_CONFIG_PATH = "${config.xdg.configHome}/herdr/config.toml";
         HERDR_SOCKET_PATH = "${config.xdg.configHome}/herdr/herdr.sock";
       };

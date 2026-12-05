@@ -21,15 +21,6 @@
       url = "github:AltanS/collie";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    native-ui = {
-      url = "github:sheprd-labs/sheprd";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    # Homebrew tap for the Sheprd cask, locked for nix-homebrew hosts.
-    sheprd-tap = {
-      url = "github:sheprd-labs/homebrew-tap";
-      flake = false;
-    };
   };
 
   outputs =
@@ -51,7 +42,7 @@
         homeManagerModules.default = import ./modules/home-manager { inherit inputs; };
         homeModules.default = self.homeManagerModules.default;
         nixosModules.default = import ./modules/nixos.nix { inherit inputs; };
-        darwinModules.default = import ./modules/darwin.nix { inherit inputs; };
+        darwinModules.default = import ./modules/removed-options.nix;
         templates.home-manager = {
           path = ./templates/home-manager;
           description = "Home Manager configuration using nix-herdr";
@@ -111,6 +102,7 @@
             '';
             darwin = import ./checks/darwin.nix { inherit inputs pkgs; };
             defaults = import ./checks/defaults.nix { inherit inputs pkgs; };
+            nixos = import ./checks/nixos.nix { inherit inputs pkgs; };
             services = import ./checks/services.nix { inherit inputs pkgs; };
             integrations = import ./checks/integrations.nix {
               inherit pkgs;

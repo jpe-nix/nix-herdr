@@ -76,7 +76,7 @@
           "nix-devenv",
           "nixpkgs"
         ],
-        "rust-overlay": "rust-overlay_2"
+        "rust-overlay": "rust-overlay"
       },
       "locked": {
         "lastModified": 1792680408,
@@ -325,27 +325,6 @@
         "type": "github"
       }
     },
-    "native-ui": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "rust-overlay": "rust-overlay"
-      },
-      "locked": {
-        "lastModified": 1795736605,
-        "narHash": "sha256-R4hjCdPoQPO0yMslhdVz8XYzlw2eNvieD5NGegH0TTE=",
-        "owner": "sheprd-labs",
-        "repo": "sheprd",
-        "rev": "fa85efc4a601a7c597465ce719d26cb4dc2ef3bf",
-        "type": "github"
-      },
-      "original": {
-        "owner": "sheprd-labs",
-        "repo": "sheprd",
-        "type": "github"
-      }
-    },
     "nix": {
       "inputs": {
         "flake-compat": [
@@ -492,34 +471,11 @@
         "flake-parts": "flake-parts",
         "home-manager": "home-manager",
         "home-manager-src": "home-manager-src",
-        "native-ui": "native-ui",
         "nix-devenv": "nix-devenv",
-        "nixpkgs": "nixpkgs",
-        "sheprd-tap": "sheprd-tap"
+        "nixpkgs": "nixpkgs"
       }
     },
     "rust-overlay": {
-      "inputs": {
-        "nixpkgs": [
-          "native-ui",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1793956102,
-        "narHash": "sha256-dASUovwB3DUoTm6daga0hsNZZAFCCGlUS4FPBjK0OwA=",
-        "owner": "oxalica",
-        "repo": "rust-overlay",
-        "rev": "74cebce67ef6671ea48fda353a5be2d229bd2920",
-        "type": "github"
-      },
-      "original": {
-        "owner": "oxalica",
-        "repo": "rust-overlay",
-        "type": "github"
-      }
-    },
-    "rust-overlay_2": {
       "inputs": {
         "nixpkgs": [
           "nix-devenv",
@@ -538,22 +494,6 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "type": "github"
-      }
-    },
-    "sheprd-tap": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1795711533,
-        "narHash": "sha256-y4xdI2bFP1Sk5sjjRLft8fXXhYWjd3sF6TIAMvWoRpE=",
-        "owner": "sheprd-labs",
-        "repo": "homebrew-tap",
-        "rev": "c3d6a07d06fc93edbc761bf17dcc03cd29d0ba98",
-        "type": "github"
-      },
-      "original": {
-        "owner": "sheprd-labs",
-        "repo": "homebrew-tap",
         "type": "github"
       }
     },

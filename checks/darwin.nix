@@ -1,39 +1,25 @@
 { inputs, pkgs }:
 let
   inherit (pkgs) lib;
-  stub =
-    { lib, ... }:
-    {
-      options = {
-        homebrew = {
-          enable = lib.mkEnableOption "Homebrew";
-          taps = lib.mkOption {
-            type = lib.types.listOf lib.types.str;
-            default = [ ];
-          };
-          casks = lib.mkOption {
-            type = lib.types.listOf lib.types.str;
-            default = [ ];
-          };
-        };
-      };
+  stub = {
+    options.assertions = lib.mkOption {
+      type = lib.types.listOf lib.types.anything;
+      default = [ ];
     };
-  evaluate =
+  };
+  failures =
     extra:
-    (lib.evalModules {
-      specialArgs = { inherit pkgs; };
-      modules = [
-        stub
-        inputs.self.darwinModules.default
-        extra
-      ];
-    }).config;
-  disabled = evaluate { };
-  enabled = evaluate { programs.herdr.nativeUI.enable = true; };
+    builtins.filter (a: !a.assertion)
+      (lib.evalModules {
+        modules = [
+          stub
+          inputs.self.darwinModules.default
+          extra
+        ];
+      }).config.assertions;
+  removed = failures { programs.herdr.nativeUI.enable = true; };
 in
-assert !disabled.homebrew.enable;
-assert enabled.homebrew.enable;
-assert disabled.homebrew.taps == [ ] && disabled.homebrew.casks == [ ];
-assert enabled.homebrew.taps == [ "sheprd-labs/tap" ];
-assert enabled.homebrew.casks == [ "sheprd-labs/tap/sheprd" ];
+assert failures { } == [ ];
+assert builtins.length removed == 1;
+assert lib.hasInfix "nix-sheprd" (builtins.head removed).message;
 pkgs.runCommand "herdr-darwin" { } "touch $out"
