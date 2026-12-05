@@ -2,8 +2,11 @@
 
 Nix packages and modules for the
 [Herdr](https://github.com/herdrdev/herdr) terminal workspace manager. The
-Herdr TUI is the default; the native UI, Collie bridge, user services, and
-agent integrations are opt-in.
+Herdr TUI is the default. Importing a module has no effect. Setting
+`programs.herdr.enable` installs the Herdr package and applies the settings
+declared by the user; service options start their services only when enabled.
+The desktop client has its own flake at
+[jpe-nix/nix-sheprd](https://github.com/jpe-nix/nix-sheprd).
 
 Run the TUI without importing a Nix module:
 
@@ -14,10 +17,16 @@ nix run github:jpe-nix/nix-herdr
 ## Home Manager
 
 Import the module into your Home Manager configuration with `inputs.nix-herdr`
-available to the module. The module uses its pinned upstream Home Manager Herdr
-implementation, including with Home Manager 26.05. This example adds a saved
-SSH machine and enables the Pi integration; replace the example SSH alias with
-an entry from your own OpenSSH configuration.
+available to the module. Pin the flake input to `v0`:
+
+```nix
+nix-herdr.url = "github:jpe-nix/nix-herdr?ref=v0";
+```
+
+The module uses its pinned upstream Home Manager Herdr implementation,
+including with Home Manager 26.05. This example adds a saved SSH machine and
+enables the Pi integration; replace the example SSH alias with an entry from
+your own OpenSSH configuration.
 
 ```nix
 { inputs, ... }:
@@ -35,36 +44,27 @@ an entry from your own OpenSSH configuration.
 }
 ```
 
-`programs.herdr.enable` defaults to `false`; enabling it installs the TUI and
-writes its configuration. `programs.herdr.machines` defaults to `null`, which
-leaves Herdr's saved-machine catalog unmanaged. Setting it to an attribute set
-writes the declarative SSH catalog under the XDG state directory. Each entry
-needs a `target` (an OpenSSH alias or SSH target). The label defaults to the
-attribute name, the stable ID is derived from that name, the session defaults
-to `default`, and `enabled` defaults to `true`. The TUI and native UI share the
-catalog, while client selection state remains user-owned. Do not put SSH
+`programs.herdr.enable` defaults to `false`. Enabling it installs the TUI
+package and applies only declared settings. `programs.herdr.settings` defaults
+to `{}`; an empty value leaves the configuration file unmanaged.
+`programs.herdr.machines` defaults to `null`, which leaves Herdr's saved-machine
+catalog unmanaged. Setting it to an attribute set writes the declarative SSH
+catalog under the XDG state directory. Each entry needs a `target` (an OpenSSH
+alias or SSH target). The label defaults to the attribute name, the stable ID
+is derived from that name, the session defaults to `default`, and `enabled`
+defaults to `true`. Client selection state remains user-owned. Do not put SSH
 credentials or private keys in Nix settings.
 
-The TUI package is installed when `programs.herdr.enable` is true. Home Manager
-owns `programs.herdr.settings` and its TOML renderer; empty settings leave the
-configuration file unmanaged. `agentManifests` supplies TOML
-agent-detection manifests. These values are serialized into the Nix store, so
-they must contain no secrets. The complete Home Manager consumer flake is in
+The complete Home Manager consumer flake is in
 [`templates/home-manager`](templates/home-manager/).
 
 ## Optional components
 
 - `programs.herdr.server.enable` defaults to `false`. In Home Manager it
-  starts a per-user service on Linux or macOS. The NixOS module separately
-  exposes `programs.herdr.enable`, `package`, and `server.enable` for a
-  per-user systemd service.
-- `programs.herdr.nativeUI.enable` defaults to `false`. It installs
-  [Sheprd](https://github.com/sheprd-labs/sheprd), the native desktop client
-  formerly called Herdr UI. Home Manager installs it from Sheprd's flake on
-  Linux. On macOS, import `darwinModules.default` and set the option at the
-  nix-darwin system level, outside `home-manager.users`: it declares the
-  official `sheprd-labs/tap/sheprd` Homebrew cask, which also puts the `sheprd`
-  command on `PATH`. Enabling the Home Manager option on macOS fails explicitly.
+  starts a per-user service on Linux or macOS and sets the
+  `HERDR_CONFIG_PATH` and `HERDR_SOCKET_PATH` session variables. The NixOS
+  module separately exposes `programs.herdr.enable`, `package`, and
+  `server.enable` for a per-user systemd service.
 - `programs.herdr.collie.enable` defaults to `false`. It adds the
   [Collie](https://github.com/AltanS/collie) bridge and a user service for
   Collie's upstream phone/PWA client. Shared nonsecret settings are written to
@@ -78,6 +78,77 @@ they must contain no secrets. The complete Home Manager consumer flake is in
   add this machine over SSH, including the mobile app, run `herdr-core` from the
   login's `PATH`. `hc update` leaves a Nix-installed core to Nix.
 - Every `programs.herdr.integrations.<name>.enable` option defaults to `false`.
+
+## Options
+
+The `enable`, `package`, `mutableSettings`, and `settings` options are defined
+by the pinned [Home Manager Herdr module](https://github.com/nix-community/home-manager/blob/095fef2f265c3c0da4fe315efba8f8a04495ab34/modules/programs/herdr.nix).
+Its `package` default is `pkgs.herdr`; this flake sets its own Herdr package as
+the effective default. Other Home Manager defaults are defined by this flake.
+
+### Home Manager (`programs.herdr`)
+
+Option paths in these tables are relative to `programs.herdr`. The upstream
+`package` default is `pkgs.herdr`; the effective default here is `flake Herdr`.
+`flake Herdr` is `nix-herdr.packages.${system}.herdr`, and `flake herdr-core`
+is `nix-herdr.packages.${system}.herdr-core`. `Collie output` is
+`inputs.collie-upstream.packages.${system}.collie`.
+
+#### Main options
+
+| Option            | Default       | Effect                                   |
+| ----------------- | ------------- | ---------------------------------------- |
+| `enable`          | `false`       | Installs Herdr; applies declared values. |
+| `package`         | `flake Herdr` | Selects TUI and service package.         |
+| `mutableSettings` | `false`       | Uses writable config when `true`.        |
+| `settings`        | `{}`          | Empty leaves config unmanaged.           |
+| `agentManifests`  | `{}`          | Writes named TOML in XDG config.         |
+| `machines`        | `null`        | Null: unmanaged; set writes it.          |
+
+#### Server options
+
+| Option                | Default | Effect                                  |
+| --------------------- | ------- | --------------------------------------- |
+| `server.enable`       | `false` | Runs service; sets both path variables. |
+| `server.launchPrefix` | `[]`    | Prefixes the server command.            |
+| `server.environment`  | `{}`    | Adds nonsecret service values.          |
+
+#### Core options
+
+| Option         | Default            | Effect                              |
+| -------------- | ------------------ | ----------------------------------- |
+| `core.enable`  | `false`            | Installs `herdr-core` when enabled. |
+| `core.package` | `flake herdr-core` | Selects the core package.           |
+
+#### Collie enable
+
+| Option          | Default | Effect                             |
+| --------------- | ------- | ---------------------------------- |
+| `collie.enable` | `false` | Installs, configures, runs Collie. |
+
+#### Collie package and settings
+
+| Option               | Default         | Effect                          |
+| -------------------- | --------------- | ------------------------------- |
+| `collie.package`     | `Collie output` | Selects the Collie package.     |
+| `collie.settings`    | `{}`            | Supplies shared nonsecret TOML. |
+| `collie.environment` | `{}`            | Adds nonsecret service values.  |
+
+#### Integration options
+
+| Option                       | Default | Effect                        |
+| ---------------------------- | ------- | ----------------------------- |
+| `integrations.<name>.enable` | `false` | Configures the named adapter. |
+
+### NixOS (`programs.herdr`)
+
+Option paths are relative to `programs.herdr`.
+
+| Option          | Default       | Effect                         |
+| --------------- | ------------- | ------------------------------ |
+| `enable`        | `false`       | Installs Herdr.                |
+| `package`       | `flake Herdr` | Selects the installed package. |
+| `server.enable` | `false`       | Runs the systemd user service. |
 
 ## Agent integrations
 
@@ -141,15 +212,15 @@ nix flake check
 The flake checks cover generated Herdr configuration, default option values,
 service definitions, and integration rendering/evaluation. The configuration
 check runs the packaged `herdr config check` command against generated TOML.
-These checks do not connect to an SSH machine or exercise a live TUI, native
-UI, or Collie network session. CI runs the flake checks on each supported
+These checks do not connect to an SSH machine or exercise a live TUI, desktop
+client, or Collie network session. CI runs the flake checks on each supported
 architecture.
 
 ## Upstream projects
 
 - Herdr TUI: [herdrdev/herdr](https://github.com/herdrdev/herdr)
 - Herdr package: [Nixpkgs](https://github.com/NixOS/nixpkgs)
-- Native UI: [sheprd-labs/sheprd](https://github.com/sheprd-labs/sheprd)
+- Desktop client: [jpe-nix/nix-sheprd](https://github.com/jpe-nix/nix-sheprd)
 - Collie bridge: [AltanS/collie](https://github.com/AltanS/collie)
 
 ## License
