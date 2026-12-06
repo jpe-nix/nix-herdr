@@ -24,9 +24,9 @@ nix-herdr.url = "github:jpe-nix/nix-herdr?ref=v0";
 ```
 
 The module uses its pinned upstream Home Manager Herdr implementation,
-including with Home Manager 26.05. This example adds a saved SSH machine and
-enables the Pi integration; replace the example SSH alias with an entry from
-your own OpenSSH configuration.
+including with the pinned Home Manager release. This example adds a saved SSH
+machine and enables the Pi integration; replace the example SSH alias with an
+entry from your own OpenSSH configuration.
 
 ```nix
 { inputs, ... }:
