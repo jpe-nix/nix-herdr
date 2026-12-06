@@ -2,7 +2,8 @@
   description = "Declarative Herdr TUI and companion services";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    pins.url = "github:jpe-nix/jpe-nix-inputs-pins?ref=v0";
+    nixpkgs.follows = "pins/nixpkgs-unstable";
     flake-parts.url = "github:hercules-ci/flake-parts";
     home-manager = {
       url = "github:nix-community/home-manager";

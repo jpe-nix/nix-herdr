@@ -2,7 +2,8 @@
   description = "Home Manager configuration using nix-herdr";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    pins.url = "github:jpe-nix/jpe-nix-inputs-pins?ref=v0";
+    nixpkgs.follows = "pins/nixpkgs-unstable";
 
     home-manager = {
       url = "github:nix-community/home-manager";
