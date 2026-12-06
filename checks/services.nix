@@ -4,7 +4,7 @@ let
   testHome = {
     username = "test";
     homeDirectory = homeDir;
-    stateVersion = "26.05";
+    stateVersion = pkgs.lib.trivial.release;
   };
   home = inputs.home-manager.lib.homeManagerConfiguration {
     inherit pkgs;
