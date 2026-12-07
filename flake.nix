@@ -5,10 +5,7 @@
     pins.url = "github:jpe-nix/jpe-nix-inputs-pins?ref=v0";
     nixpkgs.follows = "pins/nixpkgs-unstable";
     flake-parts.url = "github:hercules-ci/flake-parts";
-    home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    home-manager.follows = "pins/home-manager-unstable";
     home-manager-src = {
       url = "github:nix-community/home-manager/095fef2f265c3c0da4fe315efba8f8a04495ab34";
       flake = false;

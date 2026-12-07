@@ -5,10 +5,7 @@
     pins.url = "github:jpe-nix/jpe-nix-inputs-pins?ref=v0";
     nixpkgs.follows = "pins/nixpkgs-unstable";
 
-    home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    home-manager.follows = "pins/home-manager-unstable";
 
     nix-herdr = {
       url = "github:jpe-nix/nix-herdr?ref=v0";
