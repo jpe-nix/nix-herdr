@@ -31,7 +31,8 @@ jobs:
       all_systems: false
 
   gate:
-    if: github.event_name == 'pull_request'
+    # Always runs, even on cancellation, so a failed or cancelled job fails `gate / Merge Gate`.
+    if: ${{ github.event_name == 'pull_request' && always() }}
     needs: validate
     permissions:
       contents: read
@@ -41,3 +42,4 @@ jobs:
     with:
       profile: nix
       all_systems: false
+      caller_jobs: ${{ toJSON(needs) }}
