@@ -74,6 +74,18 @@
                       --replace-fail 'rm -f ' '${pkgs.coreutils}/bin/rm -f '
                   fi
                 done
+              ''
+              # The Nix store optimiser hard-links identical files into
+              # /nix/store/.links, except below *.app/Contents on macOS. macOS
+              # identifies a program by its path and searches all of its hard
+              # links at each check, so herdr lives in such a directory.
+              # Contents/Helpers holds plain executables; Contents/MacOS would
+              # make codesign expect a complete app bundle.
+              + pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
+                helpers="$out/libexec/herdr.app/Contents/Helpers"
+                mkdir -p "$helpers"
+                cp "$out/bin/herdr" "$helpers/herdr"
+                ln -sf "$helpers/herdr" "$out/bin/herdr"
               '';
             };
             herdr-core = pkgs.callPackage ./packages/herdr-core.nix { };
