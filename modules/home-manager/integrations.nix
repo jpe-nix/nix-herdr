@@ -34,7 +34,6 @@ let
     "programs"
     "codex"
     "hooks"
-    "events"
   ];
   opencodeAvailable =
     available [
@@ -175,7 +174,7 @@ in
           }
           {
             assertion = !active "codex" || codexAvailable;
-            message = "Herdr Codex integration requires the programs.codex.hooks.events renderer from nix-ai.";
+            message = "Herdr Codex integration requires programs.codex.hooks from Home Manager 26.11 or newer.";
           }
           {
             assertion = !active "claude" || (claudeAvailable && config.programs.claude.enable);
@@ -234,7 +233,7 @@ in
     ))
     (lib.optionalAttrs codexAvailable (
       lib.mkIf (active "codex") {
-        programs.codex.hooks.events = fragments.codex.hooks;
+        programs.codex.hooks = fragments.codex.hooks;
       }
     ))
   ];
