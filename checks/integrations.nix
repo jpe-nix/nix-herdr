@@ -27,7 +27,7 @@ let
           default = package;
         };
         codex.enable = lib.mkEnableOption "Codex";
-        codex.hooks.events = lib.mkOption {
+        codex.hooks = lib.mkOption {
           type = lib.types.attrsOf (lib.types.listOf lib.types.attrs);
           default = { };
         };
@@ -53,7 +53,7 @@ let
       };
       codex = {
         enable = true;
-        hooks.events.SessionStart = [ { hooks = [ { command = "existing"; } ]; } ];
+        hooks.SessionStart = [ { hooks = [ { command = "existing"; } ]; } ];
       };
     };
   };
@@ -286,7 +286,7 @@ assert lib.all (name: !off.programs.herdr.integrations.${name}.enable) catalog.n
 assert off.home.file == { };
 assert valid off;
 assert valid codex;
-assert builtins.length codex.programs.codex.hooks.events.SessionStart == 2;
+assert builtins.length codex.programs.codex.hooks.SessionStart == 2;
 assert builtins.attrNames codex.home.file == [ ".codex/herdr-agent-state.sh" ];
 assert !valid missing;
 assert valid claude;

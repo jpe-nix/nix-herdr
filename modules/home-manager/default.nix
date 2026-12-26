@@ -3,7 +3,11 @@
 {
   # Use the pinned upstream module once, including when the caller's Home
   # Manager already ships it. Only this module receives its matching helpers.
-  disabledModules = [ "programs/herdr.nix" ];
+  # herdr-core.nix declares the programs.herdr.core options that core.nix owns.
+  disabledModules = [
+    "programs/herdr.nix"
+    "programs/herdr-core.nix"
+  ];
 
   imports = [
     (
