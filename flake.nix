@@ -59,6 +59,7 @@
               name = "herdr-${pkgs.herdr.version}-with-integrations";
               paths = [ pkgs.herdr ];
               inherit (pkgs.herdr) version meta;
+              nativeBuildInputs = [ pkgs.makeBinaryWrapper ];
               postBuild = ''
                 mkdir -p "$out/share/herdr"
                 # The base package may already ship integrations, linked in read-only.
@@ -84,7 +85,13 @@
               + pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
                 helpers="$out/libexec/herdr.app/Contents/Helpers"
                 mkdir -p "$helpers"
-                cp "$out/bin/herdr" "$helpers/herdr"
+                # nixpkgs may wrap herdr. The wrapped program is the one that
+                # keeps running, so copy it and wrap it again inside the bundle.
+                program="$out/bin/.herdr-wrapped"
+                [ -e "$program" ] || program="$out/bin/herdr"
+                cp -L "$program" "$helpers/herdr"
+                rm -f "$out/bin/.herdr-wrapped"
+                wrapProgram "$helpers/herdr" --suffix PATH : ${pkgs.python3Minimal}/bin
                 ln -sf "$helpers/herdr" "$out/bin/herdr"
               '';
             };
@@ -110,7 +117,10 @@
               }
               touch "$out"
             '';
-            darwin = import ./checks/darwin.nix { inherit inputs pkgs; };
+            darwin = import ./checks/darwin.nix {
+              inherit inputs pkgs;
+              package = self.packages.${system}.herdr;
+            };
             defaults = import ./checks/defaults.nix { inherit inputs pkgs; };
             nixos = import ./checks/nixos.nix { inherit inputs pkgs; };
             services = import ./checks/services.nix { inherit inputs pkgs; };
